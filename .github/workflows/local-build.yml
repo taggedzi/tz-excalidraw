@@ -17,6 +17,15 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
+      - name: Identify upstream release and UTC build version
+        id: version
+        run: |
+          git fetch --no-tags https://github.com/excalidraw/excalidraw.git 'refs/tags/v*:refs/upstream-tags/v*'
+          upstream=$(git for-each-ref --merged HEAD --sort=-version:refname --format='%(refname:strip=2)' refs/upstream-tags |
+            grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed -n '1p')
+          test -n "$upstream"
+          echo "tag=excalidraw-$upstream-$(date -u +%Y.%m.%d.%H%M%S)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v7.2.0
         with:
           node-version: 22
@@ -35,11 +44,39 @@ jobs:
           cmp .htaccess ../local/public/.htaccess
           test -n "$(find assets -name '*.js' -size +0c -print -quit)"
           test -n "$(find assets -name '*.css' -size +0c -print -quit)"
-      - name: Package Local-Only ZIP
+      - name: Package site root
+        working-directory: deployment
+        run: |
+          zip -qr ../site.zip index.html .htaccess LICENSE.txt assets
+          unzip -tq ../site.zip
+          unzip -p ../site.zip .htaccess | cmp - .htaccess
+      - name: Transfer ZIP to release job
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: tz-excalidraw-${{ github.sha }}
-          path: deployment/
-          include-hidden-files: true
+          name: site
+          path: site.zip
+          compression-level: 0
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: site
+      - name: Publish deployment ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          file="tz-$TAG.zip"
+          mv site.zip "$file"
+          gh release create "$TAG" "$file" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "$TAG" \
+            --notes "Hostinger deployment from $GITHUB_SHA. Extract $file directly into the site root."

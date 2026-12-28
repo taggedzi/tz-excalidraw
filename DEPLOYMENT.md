@@ -7,12 +7,15 @@ upstream workflows before enabling Actions. The manual Run workflow button
 requires the workflow file on the default branch. Select `custom/local-only`
 for a manual build.
 
-Open **Actions → Build local-only editor**, choose the successful run for your
-commit and download **tz-excalidraw-<commit>** under **Artifacts** within 14 days.
-GitHub makes the ZIP directly from the contents of `deployment/`. Extract it
+Each successful build publishes a public [GitHub Release](https://github.com/taggedzi/tz-excalidraw/releases).
+Download the attached **tz-excalidraw-v0.18.1-2026.12.28.153045.zip** (example).
+The first version is the highest stable Excalidraw tag merged into the build.
+The second is the UTC build date and time (YYYY.MM.DD.HHMMSS).
+Choose the deployment ZIP under Assets. GitHub's source archives contain the repository.
+Extract the deployment ZIP
 in the site root and check that `index.html`, `.htaccess`, `LICENSE.txt` and
 `assets/` are directly inside it. Remove the uploaded ZIP after extraction.
-The workflow leaves publishing and hosting to the owner.
+The owner handles the Hostinger upload.
 
 ## Upload and verify
 
