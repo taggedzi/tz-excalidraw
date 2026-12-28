@@ -354,6 +354,7 @@ export const ImageURLToFile = async (
 ): Promise<File | undefined> => {
   let response;
   try {
+    if (!imageUrl.startsWith("data:") && !imageUrl.startsWith("blob:")) throw new Error("Remote image disabled");
     response = await fetch(imageUrl);
   } catch (error: any) {
     throw new Error("Error: failed to fetch image", { cause: "FETCH_ERROR" });

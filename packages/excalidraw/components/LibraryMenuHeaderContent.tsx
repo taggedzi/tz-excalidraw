@@ -227,7 +227,8 @@ export const LibraryDropdownMenuButton: React.FC<{
           {itemsSelected && (
             <DropdownMenu.Item
               icon={publishIcon}
-              onSelect={() => setShowPublishLibraryDialog(true)}
+              disabled={true}
+              onSelect={() => {}}
               data-testid="lib-dropdown--remove"
             >
               {t("buttons.publishLibrary")}

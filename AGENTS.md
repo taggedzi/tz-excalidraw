@@ -1,0 +1,2 @@
+# Local editor
+Build only local/vite.config.mts. Keep the deployed site static, browser-only and independent of any service. Never send scenes, images, text, metadata or metrics over HTTP. Keep remote images, embeds, publication, collaboration and links blocked. Preserve upstream licenses, local assets, IndexedDB recovery and file exports. Exercise offline editing, downloads, hostile imports and network inspection after changes. Never publish without owner direction.
