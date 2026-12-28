@@ -12,7 +12,6 @@ import {
 
 import * as toolQueries from "./queries/toolQueries";
 import type { ImportedDataState } from "../data/types";
-import { STORAGE_KEYS } from "../../../excalidraw-app/app_constants";
 import { getSelectedElements } from "../scene/selection";
 import type { ExcalidrawElement } from "../element/types";
 import { UI } from "./helpers/ui";
@@ -119,6 +118,11 @@ export class GlobalTestState {
     return null!;
   }
 }
+
+const STORAGE_KEYS = {
+  LOCAL_STORAGE_ELEMENTS: "excalidraw",
+  LOCAL_STORAGE_APP_STATE: "excalidraw-state",
+} as const;
 
 const initLocalStorage = (data: ImportedDataState) => {
   if (data.elements) {

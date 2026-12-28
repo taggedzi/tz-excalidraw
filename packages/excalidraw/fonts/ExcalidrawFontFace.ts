@@ -92,8 +92,7 @@ export class ExcalidrawFontFace {
       JSON.stringify(errorMessages, undefined, 2),
     );
 
-    // in case of issues, at least return the last url as a content
-    // defaults to unpkg for bundled fonts (so that we don't have to host them forever) and http url for others
+    // Last same-origin font URL. There is no remote font fallback.
     return this.urls.length ? this.urls[this.urls.length - 1].toString() : "";
   }
 

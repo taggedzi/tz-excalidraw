@@ -84,17 +84,9 @@ const MermaidToExcalidraw = ({
       <div className="ttd-dialog-desc">
         <Trans
           i18nKey="mermaid.description"
-          flowchartLink={(el) => (
-            <a href="https://mermaid.js.org/syntax/flowchart.html">{el}</a>
-          )}
-          sequenceLink={(el) => (
-            <a href="https://mermaid.js.org/syntax/sequenceDiagram.html">
-              {el}
-            </a>
-          )}
-          classLink={(el) => (
-            <a href="https://mermaid.js.org/syntax/classDiagram.html">{el}</a>
-          )}
+          flowchartLink={(el) => <span>{el}</span>}
+          sequenceLink={(el) => <span>{el}</span>}
+          classLink={(el) => <span>{el}</span>}
         />
       </div>
       <TTDDialogPanels>

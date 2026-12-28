@@ -19,23 +19,23 @@ const hostileIframe = () =>
         html: `<img src="https://example.invalid/pixel" alt="pixel"><script>document.body.dataset.ran="1"</script>`,
       },
     },
-  } as ExcalidrawIframeElement);
+  } as unknown as ExcalidrawIframeElement);
 
 describe("embeddables", () => {
   afterEach(() => {
     cleanup();
   });
 
-  it("mounts file HTML for an iframe when embeds are allowed", async () => {
+  it("does not mount file HTML", async () => {
     const { container } = await render(<Excalidraw />);
 
     API.updateScene({ elements: [hostileIframe()] });
 
     await waitFor(() => {
-      expect(
-        container.querySelector("iframe.excalidraw__embeddable"),
-      ).not.toBeNull();
+      expect(container.querySelector(".excalidraw")).not.toBeNull();
     });
+    expect(container.querySelector("iframe")).toBeNull();
+    expect(document.body.dataset.ran).toBeUndefined();
   });
 
   it("does not mount file HTML when embeds are disabled", async () => {
