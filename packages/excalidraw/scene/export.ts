@@ -508,12 +508,18 @@ export const encodeSvgBase64Payload = ({
   metadataElement.appendChild(createHTMLComment("payload-end"));
 };
 
+const SVG_PAYLOAD_START = "<!-- payload-start -->";
+const SVG_PAYLOAD_END = "<!-- payload-end -->";
+
 export const decodeSvgBase64Payload = ({ svg }: { svg: string }) => {
   if (svg.includes(`payload-type:${MIME_TYPES.excalidraw}`)) {
-    const match = svg.match(
-      /<!-- payload-start -->\s*(.+?)\s*<!-- payload-end -->/,
-    );
-    if (!match) {
+    // indexOf stays linear. The old /\s*(.+?)\s*/ regex backtracked over
+    // long runs of spaces in a hostile SVG and hung the import.
+    const start = svg.indexOf(SVG_PAYLOAD_START);
+    const payloadAt = start + SVG_PAYLOAD_START.length;
+    const end = start < 0 ? -1 : svg.indexOf(SVG_PAYLOAD_END, payloadAt);
+    const payload = end < 0 ? "" : svg.slice(payloadAt, end).trim();
+    if (!payload) {
       throw new Error("INVALID");
     }
     const versionMatch = svg.match(/<!-- payload-version:(\d+) -->/);
@@ -521,7 +527,7 @@ export const decodeSvgBase64Payload = ({ svg }: { svg: string }) => {
     const isByteString = version !== "1";
 
     try {
-      const json = base64ToString(match[1], isByteString);
+      const json = base64ToString(payload, isByteString);
       const encodedData = JSON.parse(json);
       if (!("encoded" in encodedData)) {
         // legacy, un-encoded scene JSON

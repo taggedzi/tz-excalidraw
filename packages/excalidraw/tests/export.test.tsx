@@ -12,7 +12,7 @@ import {
 import type { FileId } from "../element/types";
 import { getDataURL } from "../data/blob";
 import { getDefaultAppState } from "../appState";
-import { SVG_NS } from "../constants";
+import { MIME_TYPES, SVG_NS } from "../constants";
 
 const { h } = window;
 
@@ -76,6 +76,16 @@ describe("export", () => {
     expect(decoded.elements).toEqual([
       expect.objectContaining({ type: "text", text: "😀" }),
     ]);
+  });
+
+  it("rejects a hostile svg payload without hanging", () => {
+    const svg = `payload-type:${
+      MIME_TYPES.excalidraw
+    }<!-- payload-start -->${" ".repeat(100_000)}`;
+    const started = performance.now();
+
+    expect(() => decodeSvgBase64Payload({ svg })).toThrow(/INVALID/);
+    expect(performance.now() - started).toBeLessThan(1000);
   });
 
   it("export svg-embedded scene", async () => {
