@@ -1,4 +1,14 @@
 Options -Indexes
+# Block cross-origin asset loads while allowing direct navigation.
+<FilesMatch "(?i)\.(woff2?|ttf|otf|eot|[cm]?js|css|txt|md|json)$">
+    <If "%{HTTP:Sec-Fetch-Site} in { 'cross-site', 'same-site' } && %{HTTP:Sec-Fetch-Mode} != 'navigate'">
+        Require all denied
+    </If>
+    <IfModule mod_headers.c>
+        Header always set Cross-Origin-Resource-Policy "same-origin"
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_headers.c>
 Header always set X-Content-Type-Options "nosniff"
 Header always set X-Frame-Options "DENY"
