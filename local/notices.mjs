@@ -45,7 +45,7 @@ const manual = [
   license("zod"),
   license("ptry"),
   license("klona"),
-  "Apache components: browser-fs-access by Thomas Steiner, idb-keyval and safari-14-idb-fix by Jake Archibald, crc-32 by SheetJS, Chevrotain by Shahar Soel and contributors, DOMPurify by Dr.-Ing. Mario Heiderich and Cure53. Files have been bundled and minified.",
+  "Apache components: browser-fs-access by Thomas Steiner, idb-keyval and safari-14-idb-fix by Jake Archibald, crc-32 by SheetJS, DOMPurify by Dr.-Ing. Mario Heiderich and Cure53. Files have been bundled and minified.",
   "Bundler-generated runtime helpers (module preloading, dynamic imports, JSX and CommonJS interoperability).",
   license("vite"),
   license("rollup"),
@@ -53,7 +53,6 @@ const manual = [
   license("babel"),
   "Pica kernels: https://github.com/nodeca/pica/tree/7.1.1/lib/mm_resize and https://github.com/nodeca/pica/tree/7.1.1/lib/mm_unsharp_mask (unmodified compiled C).",
   "Image processing: Pica 7.1.1 (Vitaly Puzrin, https://github.com/nodeca/pica). The two MIT resize and unsharp-mask WebAssembly kernels are also included by image-blob-reduce. See the pica and image-blob-reduce entries below. The small JPEG/PNG feature probes are part of these distributions.",
-  "Mermaid C4 person and external-person inline PNG artwork: see Mermaid copyright and MIT license below.",
   "Vite generated runtime and minified JavaScript include adapted upstream sources. Original packages and versions are listed below.",
   fontNotices,
 ].join("\n\n");
@@ -71,6 +70,7 @@ function packageNotices(dir, name) {
     texts.push(license("idb"), read("node_modules/browser-fs-access/LICENSE"));
   if (name === "pako") texts.push(license("zlib"));
   if (name === "dompurify") texts.push("This distribution elects Apache-2.0.");
+  if (name === "fastdom") texts.push(license("fastdom"));
   if (!texts.length || texts.some((t) => !t || t.includes("\uFFFD")))
     throw Error("Missing license for " + name);
   return texts.join("\n\n");
