@@ -13,7 +13,7 @@ The first version is the highest stable Excalidraw tag merged into the build.
 The second is the UTC build date and time (YYYY.MM.DD.HHMMSS).
 Choose the deployment ZIP under Assets. GitHub's source archives contain the repository.
 Extract the deployment ZIP
-in the site root and check that `index.html`, `.htaccess`, `LICENSE.txt` and
+in the site root and check that `index.html`, `.htaccess`, `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt` and
 `assets/` are directly inside it. Remove the uploaded ZIP after extraction.
 The owner handles the Hostinger upload.
 
@@ -24,3 +24,11 @@ Use a dedicated HTTPS subdomain with an empty document root. In File Manager ena
 Open the trailing-slash URL. Confirm the index response has the CSP from local/public/.htaccess, including frame-ancestors, and inspect Network for only local static GETs. Verify offline editing and exports before public use. A server ignoring .htaccess loses header protections. Use a fresh origin to avoid old service workers and shared storage.
 
 The host sees page and asset requests. IndexedDB holds one unencrypted working scene per origin and browser profile. Concurrent tabs can overwrite it. Save important drawings to disk before clearing site data or switching devices.
+
+## Release credits
+
+Keep both license files in the site root. After upload, open **Licenses and credits**
+in the editor menu. Check that the page is served from your own site, includes
+the release's third-party terms and works without a CDN. Compare both text files
+against the extracted ZIP. Keep older copies of the site outside the document
+root. See [the license review](LICENSE-REVIEW.md) for handling earlier releases.

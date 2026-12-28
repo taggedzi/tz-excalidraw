@@ -40,6 +40,11 @@ jobs:
         run: |
           test -s index.html
           test -s LICENSE.txt
+          test -s THIRD-PARTY-NOTICES.txt
+          cmp LICENSE.txt ../LICENSE
+          grep -Fq 'SIL OPEN FONT LICENSE' THIRD-PARTY-NOTICES.txt
+          grep -Fq 'Apache License' THIRD-PARTY-NOTICES.txt
+          grep -Fq 'Font Awesome' THIRD-PARTY-NOTICES.txt
           test -s .htaccess
           cmp .htaccess ../local/public/.htaccess
           test -n "$(find assets -name '*.js' -size +0c -print -quit)"
@@ -47,9 +52,13 @@ jobs:
       - name: Package site root
         working-directory: deployment
         run: |
-          zip -qr ../site.zip index.html .htaccess LICENSE.txt assets
+          zip -qr ../site.zip index.html .htaccess LICENSE.txt THIRD-PARTY-NOTICES.txt assets
           unzip -tq ../site.zip
+          unzip -p ../site.zip THIRD-PARTY-NOTICES.txt | cmp - THIRD-PARTY-NOTICES.txt
+          unzip -p ../site.zip LICENSE.txt | cmp - LICENSE.txt
           unzip -p ../site.zip .htaccess | cmp - .htaccess
+      - name: Verify distributed license texts and fonts
+        run: python3 local/verify-archive.py site.zip
       - name: Transfer ZIP to release job
         uses: actions/upload-artifact@v7.0.2
         with:

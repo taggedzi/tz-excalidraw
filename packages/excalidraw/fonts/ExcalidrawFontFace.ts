@@ -1,8 +1,9 @@
 import { promiseTry } from "../utils";
 import { LOCAL_FONT_PROTOCOL } from "./FontMetadata";
-import { subsetWoff2GlyphsByCodepoints } from "../subset/subset-main";
 
 type DataURL = string;
+
+declare const __LOCAL_FONT_NOTICES__: string;
 
 export class ExcalidrawFontFace {
   public readonly urls: URL[] | DataURL[];
@@ -50,6 +51,21 @@ export class ExcalidrawFontFace {
    * @returns base64 with subsetted glyphs based on the passed codepoint, last defined url otherwise
    */
   public async getContent(codePoints: Array<number>): Promise<string> {
+    // Keep licensed faces intact in the static editor. Other builds still subset.
+    if (typeof __LOCAL_FONT_NOTICES__ !== "undefined") {
+      const [source] = this.urls;
+      if (
+        typeof source !== "string" ||
+        !source.startsWith("data:font/woff2;")
+      ) {
+        throw new Error("Expected an inlined WOFF2 font");
+      }
+      return source;
+    }
+
+    const { subsetWoff2GlyphsByCodepoints } = await import(
+      "../subset/subset-main"
+    );
     let i = 0;
     const errorMessages = [];
 

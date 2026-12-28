@@ -134,9 +134,9 @@ export const FONT_FAMILY = {
   // leave 4 unused as it was historically used for Assistant (which we don't use anymore) or custom font (Obsidian)
   Excalifont: 5,
   Nunito: 6,
-  "Lilita One": 7,
+  "TZ Display": 7,
   "Comic Shanns": 8,
-  "Liberation Sans": 9,
+  // ID 9 is reserved for the retired server font.
 };
 
 export const FONT_FAMILY_FALLBACKS = {

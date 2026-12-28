@@ -8,15 +8,26 @@ window.EXCALIDRAW_ASSET_PATH = new URL(".", location.href).href;
 window.fetch = new Proxy(window.fetch, {
   apply(target, context, args) {
     const url = String(args[0]?.url ?? args[0]);
-    if (!/^(blob:|data:)/.test(url)) return Promise.reject(new Error("Network disabled"));
+    if (!/^(blob:|data:)/.test(url))
+      return Promise.reject(new Error("Network disabled"));
     return Reflect.apply(target, context, args);
   },
 });
+const notices = document.createElement("a");
+notices.href = new URL("THIRD-PARTY-NOTICES.txt", location.href).href;
+notices.target = "_blank";
+notices.rel = "noopener noreferrer";
+
 window.open = () => null;
-document.addEventListener("click", event => {
-  const link = (event.target as Element).closest?.("a");
-  if (link && !/^(blob:|data:)/.test(link.href)) event.preventDefault();
-}, true);
+document.addEventListener(
+  "click",
+  (event) => {
+    const link = (event.target as Element).closest?.("a");
+    if (link === notices) return;
+    if (link && !/^(blob:|data:)/.test(link.href)) event.preventDefault();
+  },
+  true,
+);
 
 async function start() {
   const scene = await get("drawing");
@@ -26,8 +37,13 @@ async function start() {
       validateEmbeddable={false}
       onLinkOpen={(_, event) => event.preventDefault()}
       onChange={(elements, state, files) => {
-        set("drawing", { elements, appState: clearAppStateForLocalStorage(state), files })
-          .catch(() => document.title = "Autosave failed — save a local copy");
+        set("drawing", {
+          elements,
+          appState: clearAppStateForLocalStorage(state),
+          files,
+        }).catch(
+          () => (document.title = "Autosave failed — save a local copy"),
+        );
       }}
     >
       <MainMenu>
@@ -38,8 +54,14 @@ async function start() {
         <MainMenu.DefaultItems.ClearCanvas />
         <MainMenu.DefaultItems.ToggleTheme />
         <MainMenu.DefaultItems.ChangeCanvasBackground />
+        <MainMenu.Item onSelect={() => notices.click()}>
+          Licenses and credits
+        </MainMenu.Item>
       </MainMenu>
-    </Excalidraw>
+    </Excalidraw>,
   );
 }
-start().catch(() => document.body.textContent = "Enable browser storage to open the editor.");
+start().catch(
+  () =>
+    (document.body.textContent = "Enable browser storage to open the editor."),
+);

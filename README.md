@@ -37,7 +37,7 @@ You can keep editing and exporting after the editor loads if you lose connectivi
 
 Download the **tz-excalidraw-…zip** asset from [GitHub Releases](https://github.com/taggedzi/tz-excalidraw/releases). Its filename contains the upstream Excalidraw version followed by the UTC build date and time. GitHub’s automatic source archives contain the development files.
 
-Extract the deployment ZIP into a dedicated HTTPS site root. Check that `index.html`, `assets/`, `LICENSE.txt`, and the hidden `.htaccess` are at the top level. Hosts that ignore `.htaccess` need equivalent response headers configured separately. See [Hostinger deployment and verification](DEPLOYMENT.md).
+Extract the deployment ZIP into a dedicated HTTPS site root. Check that `index.html`, `assets/`, `LICENSE.txt`, `THIRD-PARTY-NOTICES.txt`, and the hidden `.htaccess` are at the top level. Hosts that ignore `.htaccess` need equivalent response headers configured separately. See [Hostinger deployment and verification](DEPLOYMENT.md).
 
 ## Build from source
 
@@ -56,4 +56,4 @@ Open [the local editor](http://127.0.0.1:8943/). Python serves the static files 
 
 `custom/local-only` is the default branch for this editor. `master` tracks upstream Excalidraw. The [Linux release workflow](.github/workflows/local-build.yml) builds on pushes to `custom/local-only` and supports manual runs. See the [upstream notes](UPSTREAM.md) and [update prompt](update-prompt.md) for the upgrade process.
 
-Based on [Excalidraw](https://github.com/excalidraw/excalidraw), copyright © 2020 Excalidraw. Distributed under the [MIT License](LICENSE). Preserve the original license and bundled font notices when redistributing the build.
+Based on [Excalidraw](https://github.com/excalidraw/excalidraw), copyright © 2020 Excalidraw. Distributed under the [MIT License](LICENSE). Keep `LICENSE.txt` and `THIRD-PARTY-NOTICES.txt` with every deployment. Open **Licenses and credits** from the editor menu for the local notices. SVG files with embedded text can be larger because they include intact web font faces and license metadata. See the [distribution review](LICENSE-REVIEW.md).

@@ -53,7 +53,7 @@ export const FONT_METADATA: Record<number, FontMetadata> = {
     },
     icon: FontFamilyNormalIcon,
   },
-  [FONT_FAMILY["Lilita One"]]: {
+  [FONT_FAMILY["TZ Display"]]: {
     metrics: {
       unitsPerEm: 1000,
       ascender: 923,
@@ -101,15 +101,6 @@ export const FONT_METADATA: Record<number, FontMetadata> = {
     },
     icon: FontFamilyCodeIcon,
     deprecated: true,
-  },
-  [FONT_FAMILY["Liberation Sans"]]: {
-    metrics: {
-      unitsPerEm: 2048,
-      ascender: 1854,
-      descender: -434,
-      lineHeight: 1.15,
-    },
-    serverSide: true,
   },
   [FONT_FAMILY_FALLBACKS.Xiaolai]: {
     metrics: {

@@ -110,3 +110,10 @@ and remaining risks. Remind the owner to upload only deployment/ contents,
 including .htaccess. After owner upload, check HTTPS headers and browser
 traffic separately. Distinguish Hostinger's pre-editor challenge POST from
 editor traffic and confirm the canvas actually loads before claiming success.
+
+## Distribution license checks
+
+Follow [LICENSE-REVIEW.md](LICENSE-REVIEW.md) before upgrading. Keep both
+license files in the ZIP, verify the package and asset manifests, preserve SVG
+font notices and keep the retired server font out of the build. Review newly
+introduced licenses and font names before approving inventory changes.

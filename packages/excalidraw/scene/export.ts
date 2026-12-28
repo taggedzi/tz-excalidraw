@@ -262,6 +262,8 @@ const createHTMLComment = (text: string) => {
   return document.createComment(` ${text} `);
 };
 
+declare const __LOCAL_FONT_NOTICES__: string;
+
 export const exportToSvg = async (
   elements: readonly NonDeletedExcalidrawElement[],
   appState: {
@@ -414,6 +416,13 @@ export const exportToSvg = async (
   const fontFaces = !opts?.skipInliningFonts
     ? await Fonts.generateFontFaceDeclarations(elements)
     : [];
+
+  if (fontFaces.length && typeof __LOCAL_FONT_NOTICES__ !== "undefined") {
+    const metadata = document.createElementNS(SVG_NS, "metadata");
+    metadata.setAttribute("id", "font-licenses");
+    metadata.textContent = __LOCAL_FONT_NOTICES__;
+    svgRoot.appendChild(metadata);
+  }
 
   const delimiter = "\n      "; // 6 spaces
 
