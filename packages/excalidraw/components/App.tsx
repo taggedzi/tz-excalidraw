@@ -1003,6 +1003,13 @@ class App extends React.Component<AppProps, AppState> {
   };
 
   private renderEmbeddables() {
+    // validateEmbeddable={false} is this editor's "no embeds" switch.
+    // iframe elements ignore that allowlist and would mount file-controlled
+    // HTML in a script-enabled srcdoc, which can still reach the network.
+    if (this.props.validateEmbeddable === false) {
+      return null;
+    }
+
     const scale = this.state.zoom.value;
     const normalizedWidth = this.state.width;
     const normalizedHeight = this.state.height;
