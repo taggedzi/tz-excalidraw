@@ -25,5 +25,6 @@ packages/excalidraw/types
 coverage
 dev-dist
 html
-meta*.json/deployment/
+meta*.json
+/deployment/
 /.checks/
