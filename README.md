@@ -1,127 +1,59 @@
-<a href="https://excalidraw.com/" target="_blank" rel="noopener">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" alt="Excalidraw" srcset="https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github/excalidraw_github_cover_2_dark.png" />
-    <img alt="Excalidraw" src="https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github/excalidraw_github_cover_2.png" />
-  </picture>
-</a>
+# tz-excalidraw
 
-<h4 align="center">
-  <a href="https://excalidraw.com">Excalidraw Editor</a> |
-  <a href="https://plus.excalidraw.com/blog">Blog</a> |
-  <a href="https://docs.excalidraw.com">Documentation</a> |
-  <a href="https://plus.excalidraw.com">Excalidraw+</a>
-</h4>
+A self-hosted, single-user version of [Excalidraw](https://github.com/excalidraw/excalidraw). Draw diagrams, sketch ideas, and edit local files in your browser. The web server serves static files. Your browser handles the drawing, autosave, and export.
 
-<div align="center">
-  <h2>
-    An open source virtual hand-drawn style whiteboard. </br>
-    Collaborative and end-to-end encrypted. </br>
-  <br />
-  </h2>
-</div>
+[Open the editor](https://excalidraw.taggedz.me/) · [Download a release](https://github.com/taggedzi/tz-excalidraw/releases) · [Deployment guide](DEPLOYMENT.md)
 
-<br />
-<p align="center">
-  <a href="https://github.com/excalidraw/excalidraw/blob/master/LICENSE">
-    <img alt="Excalidraw is released under the MIT license." src="https://img.shields.io/badge/license-MIT-blue.svg"  />
-  </a>
-  <a href="https://www.npmjs.com/package/@excalidraw/excalidraw">
-    <img alt="npm downloads/month" src="https://img.shields.io/npm/dm/@excalidraw/excalidraw"  />
-  </a>
-  <a href="https://docs.excalidraw.com/docs/introduction/contributing">
-    <img alt="PRs welcome!" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat"  />
-  </a>
-  <a href="https://discord.gg/UexuTaE">
-    <img alt="Chat on Discord" src="https://img.shields.io/discord/723672430744174682?color=738ad6&label=Chat%20on%20Discord&logo=discord&logoColor=ffffff&widge=false"/>
-  </a>
-  <a href="https://twitter.com/excalidraw">
-    <img alt="Follow Excalidraw on Twitter" src="https://img.shields.io/twitter/follow/excalidraw.svg?label=follow+@excalidraw&style=social&logo=twitter"/>
-  </a>
-</p>
+## Working with drawings
 
-<div align="center">
-  <figure>
-    <a href="https://excalidraw.com" target="_blank" rel="noopener">
-      <img src="https://excalidraw.nyc3.cdn.digitaloceanspaces.com/github%2Fproduct_showcase.png" alt="Product showcase" />
-    </a>
-    <figcaption>
-      <p align="center">
-        Create beautiful hand-drawn like diagrams, wireframes, or whatever you like.
-      </p>
-    </figcaption>
-  </figure>
-</div>
+Use the familiar Excalidraw canvas to sketch freehand, connect shapes with arrows, add labels, and insert images from your device. Undo, redo, zoom, pan, and light and dark themes are available.
 
-## Features
+- **Keep an editable copy.** Save an `.excalidraw` file to disk. Open it from the menu or drag it onto the canvas.
+- **Share a drawing.** Send someone the editable file, or export a PNG or SVG for viewing.
+- **Resume later.** The editor restores your last working canvas when you return to the same site in the same browser profile.
 
-The Excalidraw editor (npm package) supports:
+**Autosave keeps one working drawing.** It stores the scene, editor settings, and attached files in IndexedDB, the browser’s local database. This copy is unencrypted. Two tabs can overwrite each other, and clearing site data removes the autosave. Save a file before starting another drawing or switching devices. If the browser tab says “Autosave failed,” save a local copy immediately.
 
-- 💯&nbsp;Free & open-source.
-- 🎨&nbsp;Infinite, canvas-based whiteboard.
-- ✍️&nbsp;Hand-drawn like style.
-- 🌓&nbsp;Dark mode.
-- 🏗️&nbsp;Customizable.
-- 📷&nbsp;Image support.
-- 😀&nbsp;Shape libraries support.
-- 👅&nbsp;Localization (i18n) support.
-- 🖼️&nbsp;Export to PNG, SVG & clipboard.
-- 💾&nbsp;Open format - export drawings as an `.excalidraw` json file.
-- ⚒️&nbsp;Wide range of tools - rectangle, circle, diamond, arrow, line, free-draw, eraser...
-- ➡️&nbsp;Arrow-binding & labeled arrows.
-- 🔙&nbsp;Undo / Redo.
-- 🔍&nbsp;Zoom and panning support.
+## What changed from upstream
 
-## Excalidraw.com
+This fork builds a small [React app](local/main.tsx) around the upstream editor package. The original hosted app remains in the repository for upstream updates. The [local build](local/vite.config.mts) ships only the static editor.
 
-The app hosted at [excalidraw.com](https://excalidraw.com) is a minimal showcase of what you can build with Excalidraw. Its [source code](https://github.com/excalidraw/excalidraw/tree/master/excalidraw-app) is part of this repository as well, and the app features:
+| Feature | How this edition handles it |
+| --- | --- |
+| Collaboration and sharing | No live rooms, cloud saves, or share-link service. Exchange files directly. |
+| Images and websites | Local images are supported. The editor blocks remote image downloads, website embeds, and opening links from drawings. |
+| Libraries | Online library browsing is hidden and publishing is disabled. |
+| Fonts and dependencies | The build bundles assets locally and removes the external font fallback. |
+| Analytics | Tracking is disabled at build time. The editor runs without an analytics service. |
+| Hosting | Any suitable static HTTPS host can serve the build. No application server, server-side database, or account is required. |
 
-- 📡&nbsp;PWA support (works offline).
-- 🤼&nbsp;Real-time collaboration.
-- 🔒&nbsp;End-to-end encryption.
-- 💾&nbsp;Local-first support (autosaves to the browser).
-- 🔗&nbsp;Shareable links (export to a readonly link you can share with others).
+## Privacy and offline use
 
-We'll be adding these features as drop-in plugins for the npm package in the future.
+The host can see requests for the page and its assets, including your IP address. The editor is designed to keep drawing contents on your device. The [page policy](local/index.html) limits network access, and the [server headers](local/public/.htaccess) also prevent other sites from framing the editor. Hosting providers may add their own traffic, such as a browser challenge before the editor loads.
 
-## Quick start
+You can keep editing and exporting after the editor loads if you lose connectivity. Keep the tab open. Reloading the page or opening a feature that needs an uncached asset may require a connection. See the [verification report](VERIFICATION.md) for the scenarios tested and remaining gaps.
 
-**Note:** following instructions are for installing the Excalidraw [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw) when integrating Excalidraw into your own app. To run the repository locally for development, please refer to our [Development Guide](https://docs.excalidraw.com/docs/introduction/development).
+## Host your own copy
 
-Use `npm` or `yarn` to install the package.
+Download the **tz-excalidraw-…zip** asset from [GitHub Releases](https://github.com/taggedzi/tz-excalidraw/releases). Its filename contains the upstream Excalidraw version followed by the UTC build date and time. GitHub’s automatic source archives contain the development files.
 
-```bash
-npm install react react-dom @excalidraw/excalidraw
-# or
-yarn add react react-dom @excalidraw/excalidraw
+Extract the deployment ZIP into a dedicated HTTPS site root. Check that `index.html`, `assets/`, `LICENSE.txt`, and the hidden `.htaccess` are at the top level. Hosts that ignore `.htaccess` need equivalent response headers configured separately. See [Hostinger deployment and verification](DEPLOYMENT.md).
+
+## Build from source
+
+Use the `custom/local-only` branch with Node.js 22 and Yarn Classic 1.22.22. Run these commands from the repository root. The build replaces the contents of `deployment/`.
+
+```sh
+corepack enable
+yarn install --frozen-lockfile --ignore-scripts --ignore-engines
+node node_modules/vite/bin/vite.js build --config local/vite.config.mts
+python -m http.server 8943 --bind 127.0.0.1 --directory deployment
 ```
 
-Check out our [documentation](https://docs.excalidraw.com/docs/@excalidraw/excalidraw/installation) for more details!
+Open [the local editor](http://127.0.0.1:8943/). Python serves the static files for testing and ignores `.htaccess`. Only the contents of `deployment/` go on the web host.
 
-## Contributing
+## Maintenance and license
 
-- Missing something or found a bug? [Report here](https://github.com/excalidraw/excalidraw/issues).
-- Want to contribute? Check out our [contribution guide](https://docs.excalidraw.com/docs/introduction/contributing) or let us know on [Discord](https://discord.gg/UexuTaE).
-- Want to help with translations? See the [translation guide](https://docs.excalidraw.com/docs/introduction/contributing#translating).
+`custom/local-only` is the default branch for this editor. `master` tracks upstream Excalidraw. The [Linux release workflow](.github/workflows/local-build.yml) builds on pushes to `custom/local-only` and supports manual runs. See the [upstream notes](UPSTREAM.md) and [update prompt](update-prompt.md) for the upgrade process.
 
-## Integrations
-
-- [VScode extension](https://marketplace.visualstudio.com/items?itemName=pomdtr.excalidraw-editor)
-- [npm package](https://www.npmjs.com/package/@excalidraw/excalidraw)
-
-## Who's integrating Excalidraw
-
-[Google Cloud](https://googlecloudcheatsheet.withgoogle.com/architecture) • [Meta](https://meta.com/) • [CodeSandbox](https://codesandbox.io/) • [Obsidian Excalidraw](https://github.com/zsviczian/obsidian-excalidraw-plugin) • [Replit](https://replit.com/) • [Slite](https://slite.com/) • [Notion](https://notion.so/) • [HackerRank](https://www.hackerrank.com/) • and many others
-
-## Sponsors & support
-
-If you like the project, you can become a sponsor at [Open Collective](https://opencollective.com/excalidraw) or use [Excalidraw+](https://plus.excalidraw.com/).
-
-## Thank you for supporting Excalidraw
-
-[<img src="https://opencollective.com/excalidraw/tiers/sponsors/0/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/0/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/1/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/1/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/2/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/2/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/3/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/3/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/4/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/4/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/5/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/5/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/6/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/6/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/7/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/7/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/8/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/8/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/9/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/9/website) [<img src="https://opencollective.com/excalidraw/tiers/sponsors/10/avatar.svg?avatarHeight=120"/>](https://opencollective.com/excalidraw/tiers/sponsors/10/website)
-
-<a href="https://opencollective.com/excalidraw#category-CONTRIBUTE" target="_blank"><img src="https://opencollective.com/excalidraw/tiers/backers.svg?avatarHeight=32"/></a>
-
-Last but not least, we're thankful to these companies for offering their services for free:
-
-[![Vercel](./.github/assets/vercel.svg)](https://vercel.com) [![Sentry](./.github/assets/sentry.svg)](https://sentry.io) [![Crowdin](./.github/assets/crowdin.svg)](https://crowdin.com)
+Based on [Excalidraw](https://github.com/excalidraw/excalidraw), copyright © 2020 Excalidraw. Distributed under the [MIT License](LICENSE). Preserve the original license and bundled font notices when redistributing the build.
