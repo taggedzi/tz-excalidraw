@@ -8,8 +8,9 @@ window.EXCALIDRAW_ASSET_PATH = new URL(".", location.href).href;
 window.fetch = new Proxy(window.fetch, {
   apply(target, context, args) {
     const url = String(args[0]?.url ?? args[0]);
-    if (!/^(blob:|data:)/.test(url))
+    if (!/^(blob:|data:)/.test(url)) {
       return Promise.reject(new Error("Network disabled"));
+    }
     return Reflect.apply(target, context, args);
   },
 });
@@ -23,8 +24,12 @@ document.addEventListener(
   "click",
   (event) => {
     const link = (event.target as Element).closest?.("a");
-    if (link === notices) return;
-    if (link && !/^(blob:|data:)/.test(link.href)) event.preventDefault();
+    if (link === notices) {
+      return;
+    }
+    if (link && !/^(blob:|data:)/.test(link.href)) {
+      event.preventDefault();
+    }
   },
   true,
 );

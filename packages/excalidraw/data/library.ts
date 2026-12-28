@@ -17,7 +17,6 @@ import { useEffect, useRef } from "react";
 import {
   URL_HASH_KEYS,
   URL_QUERY_KEYS,
-  APP_NAME,
   EVENT,
   DEFAULT_SIDEBAR,
   LIBRARY_SIDEBAR_TAB,
@@ -34,20 +33,6 @@ import type { MaybePromise } from "../utility-types";
 import { Emitter } from "../emitter";
 import { Queue } from "../queue";
 import { hashElementsVersion, hashString } from "../element";
-import { toValidURL } from "./url";
-
-/**
- * format: hostname or hostname/pathname
- *
- * Both hostname and pathname are matched partially,
- * hostname from the end, pathname from the start, with subdomain/path
- * boundaries
- **/
-const ALLOWED_LIBRARY_URLS = [
-  "excalidraw.com",
-  // when installing from github PRs
-  "raw.githubusercontent.com/excalidraw/excalidraw-libraries",
-];
 
 type LibraryUpdate = {
   /** deleted library items since last onLibraryChange event */
@@ -482,35 +467,9 @@ export const distributeLibraryItemsOnSquareGrid = (
 
 export const validateLibraryUrl = (
   libraryUrl: string,
-  /**
-   * @returns `true` if the URL is valid, throws otherwise.
-   */
-  validator:
-    | ((libraryUrl: string) => boolean)
-    | string[] = ALLOWED_LIBRARY_URLS,
+  _validator?: ((libraryUrl: string) => boolean) | string[],
 ): true => {
-  if (
-    typeof validator === "function"
-      ? validator(libraryUrl)
-      : validator.some((allowedUrlDef) => {
-          const allowedUrl = new URL(
-            `https://${allowedUrlDef.replace(/^https?:\/\//, "")}`,
-          );
-
-          const { hostname, pathname } = new URL(libraryUrl);
-
-          return (
-            new RegExp(`(^|\\.)${allowedUrl.hostname}$`).test(hostname) &&
-            new RegExp(
-              `^${allowedUrl.pathname.replace(/\/+$/, "")}(/+|$)`,
-            ).test(pathname)
-          );
-        })
-  ) {
-    return true;
-  }
-
-  throw new Error(`Invalid or disallowed library URL: "${libraryUrl}"`);
+  throw new Error(`Library installs from a URL are disabled: "${libraryUrl}"`);
 };
 
 export const parseLibraryTokensFromUrl = () => {
@@ -692,91 +651,37 @@ export const useHandleLibrary = (
     // reset on editor remount (excalidrawAPI changed)
     isLibraryLoadedRef.current = false;
 
-    const importLibraryFromURL = async ({
-      libraryUrl,
-      idToken,
-    }: {
-      libraryUrl: string;
-      idToken: string | null;
-    }) => {
-      const libraryPromise = new Promise<Blob>(async (resolve, reject) => {
-        try {
-          libraryUrl = decodeURIComponent(libraryUrl);
-
-          libraryUrl = toValidURL(libraryUrl);
-
-          validateLibraryUrl(libraryUrl, optsRef.current.validateLibraryUrl);
-
-          const request = await fetch(libraryUrl);
-          const blob = await request.blob();
-          resolve(blob);
-        } catch (error: any) {
-          reject(error);
-        }
-      });
-
-      const shouldPrompt = idToken !== excalidrawAPI.id;
-
-      // wait for the tab to be focused before continuing in case we'll prompt
-      // for confirmation
-      await (shouldPrompt && document.hidden
-        ? new Promise<void>((resolve) => {
-            window.addEventListener("focus", () => resolve(), {
-              once: true,
-            });
-          })
-        : null);
-
-      try {
-        await excalidrawAPI.updateLibrary({
-          libraryItems: libraryPromise,
-          prompt: shouldPrompt,
-          merge: true,
-          defaultStatus: "published",
-          openLibraryMenu: true,
-        });
-      } catch (error: any) {
-        excalidrawAPI.updateScene({
-          appState: {
-            errorMessage: error.message,
-          },
-        });
-        throw error;
-      } finally {
-        if (window.location.hash.includes(URL_HASH_KEYS.addLibrary)) {
-          const hash = new URLSearchParams(window.location.hash.slice(1));
-          hash.delete(URL_HASH_KEYS.addLibrary);
-          window.history.replaceState({}, APP_NAME, `#${hash.toString()}`);
-        } else if (window.location.search.includes(URL_QUERY_KEYS.addLibrary)) {
-          const query = new URLSearchParams(window.location.search);
-          query.delete(URL_QUERY_KEYS.addLibrary);
-          window.history.replaceState({}, APP_NAME, `?${query.toString()}`);
-        }
-      }
-    };
-    const onHashChange = (event: HashChangeEvent) => {
-      event.preventDefault();
-      const libraryUrlTokens = parseLibraryTokensFromUrl();
-      if (libraryUrlTokens) {
-        event.stopImmediatePropagation();
-        // If hash changed and it contains library url, import it and replace
-        // the url to its previous state (important in case of collaboration
-        // and similar).
-        // Using history API won't trigger another hashchange.
-        window.history.replaceState({}, "", event.oldURL);
-
-        importLibraryFromURL(libraryUrlTokens);
-      }
-    };
-
-    // -------------------------------------------------------------------------
-    // ---------------------------------- init ---------------------------------
-    // -------------------------------------------------------------------------
-
+    // A leftover library URL is rejected. Nothing is fetched.
     const libraryUrlTokens = parseLibraryTokensFromUrl();
-
     if (libraryUrlTokens) {
-      importLibraryFromURL(libraryUrlTokens);
+      excalidrawAPI.updateScene({
+        appState: {
+          errorMessage: t("errors.importLibraryError"),
+        },
+      });
+      if (window.location.hash.includes(URL_HASH_KEYS.addLibrary)) {
+        const hash = new URLSearchParams(window.location.hash.slice(1));
+        hash.delete(URL_HASH_KEYS.addLibrary);
+        const nextHash = hash.toString();
+        window.history.replaceState(
+          {},
+          "",
+          `${window.location.pathname}${window.location.search}${
+            nextHash ? `#${nextHash}` : ""
+          }`,
+        );
+      } else if (window.location.search.includes(URL_QUERY_KEYS.addLibrary)) {
+        const query = new URLSearchParams(window.location.search);
+        query.delete(URL_QUERY_KEYS.addLibrary);
+        const nextQuery = query.toString();
+        window.history.replaceState(
+          {},
+          "",
+          `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ""}${
+            window.location.hash
+          }`,
+        );
+      }
     }
 
     // ------ (A) init load (legacy) -------------------------------------------
@@ -895,11 +800,6 @@ export const useHandleLibrary = (
         });
     }
     // ---------------------------------------------- data source datapter -----
-
-    window.addEventListener(EVENT.HASHCHANGE, onHashChange);
-    return () => {
-      window.removeEventListener(EVENT.HASHCHANGE, onHashChange);
-    };
   }, [
     // important this useEffect only depends on excalidrawAPI so it only reruns
     // on editor remounts (the excalidrawAPI changes)
